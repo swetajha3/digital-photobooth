@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A little digital photobooth to capture memories.">
+
+  <link rel="stylesheet" href="style.css">
+
+  <title>Memory Booth — Digital Photobooth</title>
+</head>
+<body>
+
+  <main>
+
+    
+<section id="landing" class="landing">
+
+  <nav class="topbar">
+    <span class="brand">MB.</span>
+    <span class="edition">A DIGITAL PHOTOBOOTH · EST. 2026</span>
+  </nav>
+
+  <div class="landing-content">
+
+    <div class="intro">
+      <p class="eyebrow">YOUR LITTLE CORNER OF MEMORIES</p>
+
+      <h1>Memory<br><span>Booth.</span></h1>
+
+      <p class="description">
+        Some moments deserve more than a camera roll.
+        Step inside, strike a pose, and take a little
+        piece of the moment home.
+      </p>
+
+      <button id="start">
+        Get started <span>↗</span>
+      </button>
+    </div>
+
+    <div class="landing-visual">
+      <div class="visual-label">01 — A MOMENT IN TIME</div>
+
+      <div class="preview-strip">
+        <div class="preview-frame"></div>
+        <div class="preview-frame"></div>
+        <div class="preview-frame"></div>
+      </div>
+
+      <p class="strip-caption">A LITTLE SOMETHING TO KEEP.</p>
+    </div>
+
+  </div>
+
+  <footer class="landing-footer">
+    <span>NO RULES. JUST MEMORIES.</span>
+    <span>MADE FOR THE MOMENT.</span>
+  </footer>
+
+</section>
+
+
+    
+<section id="grid-selection" class="selection-page" hidden>
+
+  <nav class="topbar">
+    <span class="brand">MB.</span>
+    <span class="edition">MEMORY BOOTH / 01</span>
+  </nav>
+
+  <div class="selection-content">
+
+    <div class="selection-heading">
+      <p class="eyebrow">BEFORE THE FLASH</p>
+      <h2>Choose your<br><em>frame.</em></h2>
+      <p class="description">
+        How many moments are we keeping today?
+      </p>
+    </div>
+
+    <div class="grid">
+
+      <button class="strip-option" data-frames="2">
+        <div class="photostrip">
+          <div class="photo"></div>
+          <div class="photo"></div>
+        </div>
+        <span>02 FRAMES</span>
+      </button>
+
+      <button class="strip-option" data-frames="3">
+        <div class="photostrip">
+          <div class="photo"></div>
+          <div class="photo"></div>
+          <div class="photo"></div>
+        </div>
+        <span>03 FRAMES</span>
+      </button>
+
+      <button class="strip-option" data-frames="4">
+        <div class="photostrip">
+          <div class="photo"></div>
+          <div class="photo"></div>
+          <div class="photo"></div>
+          <div class="photo"></div>
+        </div>
+        <span>04 FRAMES</span>
+      </button>
+
+      <button class="strip-option" data-frames="6">
+        <div class="photostrip">
+          <div class="photo"></div>
+          <div class="photo"></div>
+          <div class="photo"></div>
+          <div class="photo"></div>
+          <div class="photo"></div>
+          <div class="photo"></div>
+        </div>
+        <span>06 FRAMES</span>
+      </button>
+
+    </div>
+
+    <button id="continue" disabled>
+      Continue <span>↗</span>
+    </button>
+
+  </div>
+
+  <footer class="landing-footer">
+    <span>NO RULES. JUST MEMORIES.</span>
+    <span>02 — SELECT YOUR STRIP</span>
+  </footer>
+
+</section>
+
+
+   
+<section id="camera-section" hidden>
+  <h2>Ready for your pictures?</h2>
+
+  <p>Your selected frames: <span id="frame-count"></span></p>
+
+  <div class="camera-container">
+    <video id="camera" autoplay playsinline></video>
+  </div>
+
+  <button id="enable-camera">Turn on camera</button>
+
+<p id="countdown"></p>
+
+<button id="capture">Start photoshoot</button>
+
+<div id="captured-photos"></div>
+<button id="download" hidden>Download photostrip</button>
+
+<div class="filter-panel">
+  <div class="filter-heading">
+    <span>01 / FILM STOCK</span>
+    <span>CHOOSE YOUR TONE</span>
+  </div>
+
+  <div class="filter-options">
+
+    <button class="filter-option active" data-filter="normal">
+      <span class="filter-preview normal"></span>
+      <span>Original</span>
+    </button>
+
+    <button class="filter-option" data-filter="noir">
+      <span class="filter-preview noir"></span>
+      <span>Noir</span>
+    </button>
+
+    <button class="filter-option" data-filter="warm">
+      <span class="filter-preview warm"></span>
+      <span>Warm Film</span>
+    </button>
+
+    <button class="filter-option" data-filter="faded">
+      <span class="filter-preview faded"></span>
+      <span>Faded</span>
+    </button>
+
+    <button class="filter-option" data-filter="sepia">
+      <span class="filter-preview sepia"></span>
+      <span>Sepia</span>
+    </button>
+
+    <button class="filter-option" data-filter="soft">
+      <span class="filter-preview soft"></span>
+      <span>Soft</span>
+    </button>
+
+  </div>
+</div>
+
+</section>
+<div id="developing" hidden>
+  <p>Developing your memories...</p>
+  <div class="developing-animation"></div>
+</div>
+
+
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
