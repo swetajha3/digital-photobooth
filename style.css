@@ -579,3 +579,34 @@ body {
 .filter-preview.soft {
   background: linear-gradient(135deg, #b5a18b, #e3cdb6);
 }
+
+body {
+  cursor: none;
+}
+
+.custom-cursor {
+  width: 32px;
+  height: 32px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999999;
+  pointer-events: none;
+
+  background-image: url("https://cur.cursors-4u.net/cursors/cur-2/cur116.cur");
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  transform: translate(-2px, -2px);
+}
+
+.custom-cursor.hover {
+  width: 24px;
+  height: 24px;
+}
+
+a,
+button,
+[role="button"] {
+  cursor: none !important;
+}
