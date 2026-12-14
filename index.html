@@ -1,11 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="A little digital photobooth to capture memories.">
+  <meta name="theme-color" content="#171513">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">
   <link rel="stylesheet" href="style.css">
 
   <title>Memory Booth — Digital Photobooth</title>
@@ -14,197 +17,290 @@
 
   <main>
 
-    
-<section id="landing" class="landing">
+    <!-- 01 · LANDING -->
+    <section id="landing" class="page landing">
 
-  <nav class="topbar">
-    <span class="brand">MB.</span>
-    <span class="edition">A DIGITAL PHOTOBOOTH · EST. 2026</span>
-  </nav>
+      <nav class="topbar">
+        <span class="brand">MB.</span>
+        <span class="edition">A DIGITAL PHOTOBOOTH · EST. 2026</span>
+      </nav>
 
-  <div class="landing-content">
+      <div class="landing-content">
 
-    <div class="intro">
-      <p class="eyebrow">YOUR LITTLE CORNER OF MEMORIES</p>
+        <div class="intro">
+          <p class="eyebrow">YOUR LITTLE CORNER OF MEMORIES</p>
 
-      <h1>Memory<br><span>Booth.</span></h1>
+          <h1>Memory<br><span>Booth.</span></h1>
 
-      <p class="description">
-        Some moments deserve more than a camera roll.
-        Step inside, strike a pose, and take a little
-        piece of the moment home.
-      </p>
+          <p class="description">
+            Some moments deserve more than a camera roll.
+            Step inside, strike a pose, and take a little
+            piece of the moment home.
+          </p>
 
-      <button id="start">
-        Get started <span>↗</span>
-      </button>
-    </div>
+          <button id="start" class="btn btn-primary">
+            Get started <span aria-hidden="true">↗</span>
+          </button>
+        </div>
 
-    <div class="landing-visual">
-      <div class="visual-label">01 — A MOMENT IN TIME</div>
+        <div class="landing-visual" aria-hidden="true">
+          <div class="visual-label">01 — A MOMENT IN TIME</div>
 
-      <div class="preview-strip">
-        <div class="preview-frame"></div>
-        <div class="preview-frame"></div>
-        <div class="preview-frame"></div>
+          <div class="preview-strip">
+            <div class="preview-frame"></div>
+            <div class="preview-frame"></div>
+            <div class="preview-frame"></div>
+            <span class="preview-mark">MEMORY BOOTH</span>
+          </div>
+
+          <p class="strip-caption">A LITTLE SOMETHING TO KEEP.</p>
+        </div>
+
       </div>
 
-      <p class="strip-caption">A LITTLE SOMETHING TO KEEP.</p>
-    </div>
+      <footer class="page-footer">
+        <span>NO RULES. JUST MEMORIES.</span>
+        <span>MADE FOR THE MOMENT.</span>
+      </footer>
 
-  </div>
-
-  <footer class="landing-footer">
-    <span>NO RULES. JUST MEMORIES.</span>
-    <span>MADE FOR THE MOMENT.</span>
-  </footer>
-
-</section>
+    </section>
 
 
-    
-<section id="grid-selection" class="selection-page" hidden>
+    <!-- 02 · LAYOUT -->
+    <section id="grid-selection" class="page selection-page" hidden>
 
-  <nav class="topbar">
-    <span class="brand">MB.</span>
-    <span class="edition">MEMORY BOOTH / 01</span>
-  </nav>
+      <nav class="topbar">
+        <button class="back-link" data-go="landing">← Back</button>
+        <span class="edition">MEMORY BOOTH / 02</span>
+      </nav>
 
-  <div class="selection-content">
+      <div class="selection-content">
 
-    <div class="selection-heading">
-      <p class="eyebrow">BEFORE THE FLASH</p>
-      <h2>Choose your<br><em>frame.</em></h2>
-      <p class="description">
-        How many moments are we keeping today?
-      </p>
-    </div>
-
-    <div class="grid">
-
-      <button class="strip-option" data-frames="2">
-        <div class="photostrip">
-          <div class="photo"></div>
-          <div class="photo"></div>
+        <div class="selection-heading">
+          <p class="eyebrow">BEFORE THE FLASH</p>
+          <h2>Choose your<br><em>frame.</em></h2>
+          <p class="description">
+            How many moments are we keeping today?
+          </p>
         </div>
-        <span>02 FRAMES</span>
-      </button>
 
-      <button class="strip-option" data-frames="3">
-        <div class="photostrip">
-          <div class="photo"></div>
-          <div class="photo"></div>
-          <div class="photo"></div>
+        <div class="grid" role="radiogroup" aria-label="Number of frames">
+
+          <button class="strip-option" data-frames="2" role="radio" aria-checked="false">
+            <div class="photostrip">
+              <div class="photo"></div>
+              <div class="photo"></div>
+            </div>
+            <span>02 FRAMES</span>
+          </button>
+
+          <button class="strip-option" data-frames="3" role="radio" aria-checked="false">
+            <div class="photostrip">
+              <div class="photo"></div>
+              <div class="photo"></div>
+              <div class="photo"></div>
+            </div>
+            <span>03 FRAMES</span>
+          </button>
+
+          <button class="strip-option" data-frames="4" role="radio" aria-checked="false">
+            <div class="photostrip">
+              <div class="photo"></div>
+              <div class="photo"></div>
+              <div class="photo"></div>
+              <div class="photo"></div>
+            </div>
+            <span>04 FRAMES</span>
+          </button>
+
+          <button class="strip-option" data-frames="6" role="radio" aria-checked="false">
+            <div class="photostrip two-col">
+              <div class="photo"></div>
+              <div class="photo"></div>
+              <div class="photo"></div>
+              <div class="photo"></div>
+              <div class="photo"></div>
+              <div class="photo"></div>
+            </div>
+            <span>06 FRAMES</span>
+          </button>
+
         </div>
-        <span>03 FRAMES</span>
-      </button>
 
-      <button class="strip-option" data-frames="4">
-        <div class="photostrip">
-          <div class="photo"></div>
-          <div class="photo"></div>
-          <div class="photo"></div>
-          <div class="photo"></div>
+        <button id="continue" class="btn btn-primary" disabled>
+          Continue <span aria-hidden="true">↗</span>
+        </button>
+
+      </div>
+
+      <footer class="page-footer">
+        <span>NO RULES. JUST MEMORIES.</span>
+        <span>02 — SELECT YOUR STRIP</span>
+      </footer>
+
+    </section>
+
+
+    <!-- 03 · BOOTH -->
+    <section id="camera-section" class="page booth-page" hidden>
+
+      <nav class="topbar">
+        <button class="back-link" data-go="grid-selection">← Change layout</button>
+        <span class="edition">MEMORY BOOTH / 03</span>
+      </nav>
+
+      <div class="booth-layout">
+
+        <div class="booth-stage">
+          <div class="booth-heading">
+            <p class="eyebrow">LIGHTS, CAMERA</p>
+            <h2>Ready for your <em>close-up?</em></h2>
+          </div>
+
+          <div class="camera-container" id="camera-container">
+            <video id="camera" autoplay playsinline muted></video>
+
+            <div class="camera-placeholder" id="camera-placeholder">
+              <p>The booth is dark.</p>
+              <button id="enable-camera" class="btn btn-primary">Turn on camera</button>
+              <p class="camera-error" id="camera-error" role="alert" hidden></p>
+            </div>
+
+            <div class="shot-counter" id="shot-counter" hidden>
+              FRAME <span id="shot-current">1</span> / <span id="frame-count">0</span>
+            </div>
+
+            <p id="countdown" aria-live="assertive"></p>
+            <div class="flash" id="flash"></div>
+          </div>
+
+          <div class="shots-tray" id="shots-tray" aria-label="Photos taken so far"></div>
         </div>
-        <span>04 FRAMES</span>
-      </button>
 
-      <button class="strip-option" data-frames="6">
-        <div class="photostrip">
-          <div class="photo"></div>
-          <div class="photo"></div>
-          <div class="photo"></div>
-          <div class="photo"></div>
-          <div class="photo"></div>
-          <div class="photo"></div>
+        <aside class="booth-controls">
+
+          <div class="control-group">
+            <div class="control-heading">
+              <span>01 / FILM STOCK</span>
+              <span>CHOOSE YOUR TONE</span>
+            </div>
+            <div class="filter-options" data-filter-group></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-heading">
+              <span>02 / TIMER</span>
+              <span>SECONDS PER SHOT</span>
+            </div>
+            <div class="segmented" id="timer-options">
+              <button data-timer="3" class="active">3s</button>
+              <button data-timer="5">5s</button>
+              <button data-timer="10">10s</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-heading">
+              <span>03 / SETTINGS</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="mirror-toggle" checked>
+              <span class="toggle-track"></span>
+              Mirror view
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="sound-toggle" checked>
+              <span class="toggle-track"></span>
+              Shutter sound
+            </label>
+          </div>
+
+          <button id="capture" class="btn btn-primary btn-wide" disabled>
+            Start photoshoot <span aria-hidden="true">●</span>
+          </button>
+          <p class="hint">Tip: press <kbd>Space</kbd> to start.</p>
+
+        </aside>
+      </div>
+
+      <footer class="page-footer">
+        <span>STRIKE A POSE.</span>
+        <span>03 — SAY CHEESE</span>
+      </footer>
+
+    </section>
+
+
+    <!-- 04 · RESULT -->
+    <section id="result-section" class="page result-page" hidden>
+
+      <nav class="topbar">
+        <span class="brand">MB.</span>
+        <span class="edition">MEMORY BOOTH / 04</span>
+      </nav>
+
+      <div class="result-layout">
+
+        <div class="result-preview">
+          <canvas id="strip-canvas" aria-label="Your finished photostrip"></canvas>
         </div>
-        <span>06 FRAMES</span>
-      </button>
 
-    </div>
+        <aside class="result-controls">
+          <div>
+            <p class="eyebrow">FRESHLY DEVELOPED</p>
+            <h2>Your <em>memories.</em></h2>
+          </div>
 
-    <button id="continue" disabled>
-      Continue <span>↗</span>
-    </button>
+          <div class="control-group">
+            <div class="control-heading">
+              <span>01 / FILM STOCK</span>
+            </div>
+            <div class="filter-options" data-filter-group></div>
+          </div>
 
-  </div>
+          <div class="control-group">
+            <div class="control-heading">
+              <span>02 / STRIP COLOUR</span>
+            </div>
+            <div class="swatches" id="strip-colors"></div>
+          </div>
 
-  <footer class="landing-footer">
-    <span>NO RULES. JUST MEMORIES.</span>
-    <span>02 — SELECT YOUR STRIP</span>
-  </footer>
+          <div class="control-group">
+            <div class="control-heading">
+              <span>03 / CAPTION</span>
+            </div>
+            <input type="text" id="caption-input" class="text-input" maxlength="28" value="Memory Booth" aria-label="Caption text">
+            <label class="toggle">
+              <input type="checkbox" id="date-toggle" checked>
+              <span class="toggle-track"></span>
+              Print the date
+            </label>
+          </div>
 
-</section>
+          <div class="result-actions">
+            <button id="download" class="btn btn-primary">Download strip <span aria-hidden="true">↓</span></button>
+            <button id="share" class="btn btn-ghost" hidden>Share</button>
+            <button id="retake" class="btn btn-ghost">Retake</button>
+            <button id="restart" class="btn btn-ghost">New strip</button>
+          </div>
+        </aside>
+      </div>
 
+      <footer class="page-footer">
+        <span>NO RULES. JUST MEMORIES.</span>
+        <span>04 — TAKE IT HOME</span>
+      </footer>
 
-   
-<section id="camera-section" hidden>
-  <h2>Ready for your pictures?</h2>
-
-  <p>Your selected frames: <span id="frame-count"></span></p>
-
-  <div class="camera-container">
-    <video id="camera" autoplay playsinline></video>
-  </div>
-
-  <button id="enable-camera">Turn on camera</button>
-
-<p id="countdown"></p>
-
-<button id="capture" hidden>Start photoshoot</button>
-
-<div id="captured-photos"></div>
-<button id="download" hidden>Download photostrip</button>
-
-<div class="filter-panel">
-  <div class="filter-heading">
-    <span>01 / FILM STOCK</span>
-    <span>CHOOSE YOUR TONE</span>
-  </div>
-
-  <div class="filter-options">
-
-    <button class="filter-option active" data-filter="normal">
-      <span class="filter-preview normal"></span>
-      <span>Original</span>
-    </button>
-
-    <button class="filter-option" data-filter="noir">
-      <span class="filter-preview noir"></span>
-      <span>Noir</span>
-    </button>
-
-    <button class="filter-option" data-filter="warm">
-      <span class="filter-preview warm"></span>
-      <span>Warm Film</span>
-    </button>
-
-    <button class="filter-option" data-filter="faded">
-      <span class="filter-preview faded"></span>
-      <span>Faded</span>
-    </button>
-
-    <button class="filter-option" data-filter="sepia">
-      <span class="filter-preview sepia"></span>
-      <span>Sepia</span>
-    </button>
-
-    <button class="filter-option" data-filter="soft">
-      <span class="filter-preview soft"></span>
-      <span>Soft</span>
-    </button>
-
-  </div>
-</div>
-
-</section>
-<div id="developing" hidden>
-  <p>Developing your memories...</p>
-  <div class="developing-animation"></div>
-</div>
-
+    </section>
 
   </main>
+
+  <div id="developing" class="developing" hidden>
+    <div class="developing-animation"></div>
+    <p>Developing your memories…</p>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js" defer></script>
 </body>
