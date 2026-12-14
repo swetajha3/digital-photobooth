@@ -7,15 +7,51 @@
 // Each filter is a list of [operation, amount] pairs. They are turned into a
 // CSS filter string for the live preview / canvas, and applied pixel-by-pixel
 // on browsers that don't support CanvasRenderingContext2D.filter (older Safari).
+//
+// Booth filters also carry `fx`: print effects layered on top of the colour
+// grade (grain, vignette, flash hotspot, light leak, faded blacks, tint, dust).
 const FILTERS = {
-  normal: { label: "Original", ops: [] },
-  noir:   { label: "Noir",     ops: [["grayscale", 1], ["contrast", 1.3]] },
-  warm:   { label: "Warm Film", ops: [["sepia", 0.25], ["saturate", 1.3]] },
-  faded:  { label: "Faded",    ops: [["contrast", 0.85], ["brightness", 1.1], ["saturate", 0.75]] },
-  sepia:  { label: "Sepia",    ops: [["sepia", 0.8]] },
-  soft:   { label: "Soft",     ops: [["brightness", 1.1], ["saturate", 0.8]] },
-  vivid:  { label: "Vivid",    ops: [["saturate", 1.45], ["contrast", 1.1]] },
+  // — Booth specials —
+  booth: {
+    label: "Booth B&W", group: "booth",
+    ops: [["grayscale", 1], ["contrast", 1.45], ["brightness", 1.05]],
+    fx: { grain: 0.22, vignette: 0.5 },
+  },
+  flash: {
+    label: "Flash", group: "booth",
+    ops: [["brightness", 1.15], ["contrast", 1.3], ["saturate", 1.1]],
+    fx: { flash: 0.4, vignette: 0.6 },
+  },
+  vintage: {
+    label: "Vintage", group: "booth",
+    ops: [["sepia", 0.45], ["contrast", 1.1], ["saturate", 0.8]],
+    fx: { fade: "#3a2a1c", grain: 0.16, vignette: 0.4, dust: true },
+  },
+  leak: {
+    label: "Light Leak", group: "booth",
+    ops: [["saturate", 1.15], ["contrast", 1.05]],
+    fx: { leak: 0.75, grain: 0.1 },
+  },
+  instant: {
+    label: "Instant", group: "booth",
+    ops: [["contrast", 0.9], ["saturate", 0.85], ["brightness", 1.06]],
+    fx: { fade: "#24323a", tint: ["#f3cf98", 0.35], vignette: 0.25 },
+  },
+
+  // — Classic —
+  normal: { label: "Original",  group: "classic", ops: [] },
+  noir:   { label: "Noir",      group: "classic", ops: [["grayscale", 1], ["contrast", 1.3]] },
+  warm:   { label: "Warm Film", group: "classic", ops: [["sepia", 0.25], ["saturate", 1.3]] },
+  faded:  { label: "Faded",     group: "classic", ops: [["contrast", 0.85], ["brightness", 1.1], ["saturate", 0.75]] },
+  sepia:  { label: "Sepia",     group: "classic", ops: [["sepia", 0.8]] },
+  soft:   { label: "Soft",      group: "classic", ops: [["brightness", 1.1], ["saturate", 0.8]] },
+  vivid:  { label: "Vivid",     group: "classic", ops: [["saturate", 1.45], ["contrast", 1.1]] },
 };
+
+const FILTER_GROUPS = [
+  ["booth", "BOOTH SPECIALS"],
+  ["classic", "CLASSICS"],
+];
 
 const STRIP_COLORS = {
   cream: { label: "Cream", bg: "#efe6d6", ink: "#3b322b" },
@@ -124,15 +160,86 @@ continueBtn.addEventListener("click", () => {
  *  Filters (two synced pickers: booth + result)
  * ------------------------------------------------------------------ */
 
+// A small tile of grey noise, used for film grain on canvas and in CSS.
+const noiseTile = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 160;
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(c.width, c.height);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random() * 255;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return { canvas: c, url: c.toDataURL("image/png") };
+})();
+
+// CSS versions of the print effects, for the live camera, swatches and tray.
+function fxLayers(fx) {
+  if (!fx) return [];
+  const layers = [];
+  if (fx.fade) layers.push({ bg: fx.fade, blend: "lighten" });
+  if (fx.tint) layers.push({ bg: fx.tint[0], blend: "soft-light", opacity: fx.tint[1] });
+  if (fx.flash) {
+    layers.push({
+      bg: `radial-gradient(circle at 50% 42%, rgba(255,255,255,${fx.flash}), rgba(255,255,255,0) 55%)`,
+      blend: "screen",
+    });
+  }
+  if (fx.leak) {
+    const a = fx.leak;
+    layers.push({
+      bg:
+        `radial-gradient(circle at 0% 20%, rgba(255,90,40,${a}), rgba(255,170,60,${a / 2}) 30%, rgba(255,170,60,0) 65%),` +
+        `radial-gradient(circle at 100% 100%, rgba(255,60,110,${a * 0.6}), rgba(255,60,110,0) 45%)`,
+      blend: "screen",
+    });
+  }
+  if (fx.vignette) {
+    layers.push({ bg: `radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,${fx.vignette}) 100%)` });
+  }
+  if (fx.grain) {
+    layers.push({ bg: `url(${noiseTile.url}) repeat`, size: "160px", blend: "overlay", opacity: fx.grain });
+  }
+  return layers;
+}
+
+function applyFxLayers(container, key) {
+  container.querySelectorAll(".fx-layer").forEach((l) => l.remove());
+  fxLayers(FILTERS[key].fx).forEach(({ bg, blend, opacity, size }) => {
+    const layer = document.createElement("span");
+    layer.className = "fx-layer";
+    layer.style.background = bg;
+    if (size) layer.style.backgroundSize = size;
+    if (blend) layer.style.mixBlendMode = blend;
+    if (opacity != null) layer.style.opacity = opacity;
+    container.appendChild(layer);
+  });
+}
+
 document.querySelectorAll("[data-filter-group]").forEach((group) => {
-  Object.entries(FILTERS).forEach(([key, { label }]) => {
-    const btn = document.createElement("button");
-    btn.className = "filter-option";
-    btn.dataset.filter = key;
-    btn.innerHTML = `<span class="filter-preview"></span><span>${label}</span>`;
-    btn.querySelector(".filter-preview").style.filter = cssFilter(key);
-    btn.addEventListener("click", () => setFilter(key));
-    group.appendChild(btn);
+  FILTER_GROUPS.forEach(([groupKey, title]) => {
+    const heading = document.createElement("p");
+    heading.className = "filter-group-title";
+    heading.textContent = title;
+    const grid = document.createElement("div");
+    grid.className = "filter-grid";
+
+    Object.entries(FILTERS)
+      .filter(([, f]) => f.group === groupKey)
+      .forEach(([key, { label }]) => {
+        const btn = document.createElement("button");
+        btn.className = "filter-option";
+        btn.dataset.filter = key;
+        btn.innerHTML = `<span class="filter-preview"><span class="swatch-img"></span></span><span>${label}</span>`;
+        btn.querySelector(".swatch-img").style.filter = cssFilter(key);
+        applyFxLayers(btn.querySelector(".filter-preview"), key);
+        btn.addEventListener("click", () => setFilter(key));
+        grid.appendChild(btn);
+      });
+
+    group.append(heading, grid);
   });
 });
 
@@ -145,7 +252,11 @@ function setFilter(key) {
   });
   const css = cssFilter(key);
   camera.style.filter = css;
-  tray.querySelectorAll("img").forEach((img) => (img.style.filter = css));
+  applyFxLayers($("camera-fx"), key);
+  tray.querySelectorAll(".tray-slot.filled").forEach((slot) => {
+    slot.querySelector("img").style.filter = css;
+    applyFxLayers(slot, key);
+  });
   if (!$("result-section").hidden) renderStrip();
 }
 
@@ -377,6 +488,7 @@ function fillTraySlot(index, shot) {
   img.alt = `Photo ${index + 1}`;
   img.style.filter = cssFilter(state.filter);
   slot.appendChild(img);
+  applyFxLayers(slot, state.filter);
   slot.classList.add("filled");
 }
 
@@ -445,26 +557,119 @@ const supportsCtxFilter = (() => {
   return ctx.filter === "grayscale(1)";
 })();
 
-function drawFiltered(ctx, source, x, y, w, h, filterKey) {
-  const ops = FILTERS[filterKey].ops;
+function drawFiltered(ctx, source, x, y, w, h, filterKey, seed = 1) {
+  const { ops, fx } = FILTERS[filterKey];
 
   if (!ops.length) {
     ctx.drawImage(source, x, y, w, h);
-    return;
-  }
-
-  if (supportsCtxFilter) {
+  } else if (supportsCtxFilter) {
     ctx.save();
     ctx.filter = cssFilter(filterKey);
     ctx.drawImage(source, x, y, w, h);
     ctx.restore();
-    return;
+  } else {
+    ctx.drawImage(source, x, y, w, h);
+    const img = ctx.getImageData(x, y, w, h);
+    applyOps(img.data, ops);
+    ctx.putImageData(img, x, y);
   }
 
-  ctx.drawImage(source, x, y, w, h);
-  const img = ctx.getImageData(x, y, w, h);
-  applyOps(img.data, ops);
-  ctx.putImageData(img, x, y);
+  if (fx) drawFx(ctx, fx, x, y, w, h, seed);
+}
+
+// Small seeded RNG so dust specks stay put between re-renders.
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Print effects on canvas; mirrors fxLayers() so the download matches the preview.
+function drawFx(ctx, fx, x, y, w, h, seed) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const fill = (style, op = "source-over", alpha = 1) => {
+    ctx.globalCompositeOperation = op;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = style;
+    ctx.fillRect(x, y, w, h);
+  };
+
+  if (fx.fade) fill(fx.fade, "lighten");
+  if (fx.tint) fill(fx.tint[0], "soft-light", fx.tint[1]);
+
+  if (fx.flash) {
+    const fy = y + h * 0.42;
+    const r = Math.hypot(w / 2, Math.max(fy - y, y + h - fy)) * 0.55;
+    const g = ctx.createRadialGradient(cx, fy, 0, cx, fy, r);
+    g.addColorStop(0, `rgba(255,255,255,${fx.flash})`);
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    fill(g, "screen");
+  }
+
+  if (fx.leak) {
+    const a = fx.leak;
+    const r1 = Math.hypot(w, h * 0.8);
+    const g1 = ctx.createRadialGradient(x, y + h * 0.2, 0, x, y + h * 0.2, r1 * 0.65);
+    g1.addColorStop(0, `rgba(255,90,40,${a})`);
+    g1.addColorStop(0.46, `rgba(255,170,60,${a / 2})`);
+    g1.addColorStop(1, "rgba(255,170,60,0)");
+    fill(g1, "screen");
+
+    const r2 = Math.hypot(w, h);
+    const g2 = ctx.createRadialGradient(x + w, y + h, 0, x + w, y + h, r2 * 0.45);
+    g2.addColorStop(0, `rgba(255,60,110,${a * 0.6})`);
+    g2.addColorStop(1, "rgba(255,60,110,0)");
+    fill(g2, "screen");
+  }
+
+  if (fx.vignette) {
+    const r = Math.hypot(w, h) / 2;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0.45, "rgba(0,0,0,0)");
+    g.addColorStop(1, `rgba(0,0,0,${fx.vignette})`);
+    fill(g);
+  }
+
+  if (fx.grain) {
+    const pattern = ctx.createPattern(noiseTile.canvas, "repeat");
+    fill(pattern, "overlay", fx.grain);
+  }
+
+  if (fx.dust) {
+    const rand = mulberry32(seed * 9973);
+    const scale = w / 540;
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 18; i++) {
+      ctx.globalAlpha = 0.25 + rand() * 0.45;
+      ctx.fillStyle = rand() > 0.35 ? "#f4ead8" : "#1a1410";
+      ctx.beginPath();
+      ctx.arc(x + rand() * w, y + rand() * h, (0.6 + rand() * 1.6) * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // a couple of fine scratches
+    ctx.strokeStyle = "#f4ead8";
+    ctx.lineWidth = 0.8 * scale;
+    for (let i = 0; i < 2; i++) {
+      ctx.globalAlpha = 0.2 + rand() * 0.2;
+      const sx = x + rand() * w;
+      const sy = y + rand() * h * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + (rand() - 0.5) * 30 * scale, sy + (40 + rand() * 80) * scale);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
 }
 
 // Pixel implementations that follow the CSS Filter Effects spec.
@@ -546,7 +751,7 @@ function drawStrip(canvas) {
     const row = Math.floor(i / cols);
     const x = pad + col * (pw + gap);
     const y = pad + row * (ph + gap);
-    drawFiltered(ctx, photo, x, y, pw, ph, state.filter);
+    drawFiltered(ctx, photo, x, y, pw, ph, state.filter, i + 1);
   });
 
   const footerTop = pad + rows * ph + (rows - 1) * gap;

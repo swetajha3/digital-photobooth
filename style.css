@@ -548,7 +548,15 @@ kbd {
   background: #0f0d0c;
   border: 1px solid var(--line-strong);
   overflow: hidden;
+  isolation: isolate;
   box-shadow: 0 30px 80px #00000060;
+}
+
+.camera-fx,
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 #camera {
@@ -642,6 +650,8 @@ kbd {
 }
 
 .tray-slot {
+  position: relative;
+  isolation: isolate;
   width: 88px;
   aspect-ratio: 4 / 3;
   border: 1px dashed var(--line-strong);
@@ -669,7 +679,18 @@ kbd {
 
 /* Filters */
 
-.filter-options {
+.filter-group-title {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+
+.filter-grid + .filter-group-title {
+  margin-top: 18px;
+}
+
+.filter-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
   gap: 14px 10px;
@@ -690,14 +711,22 @@ kbd {
 }
 
 .filter-preview {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   width: 100%;
   aspect-ratio: 1;
   border: 2px solid transparent;
   outline: 1px solid var(--line);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.swatch-img {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(circle at 35% 38%, #f3c9a5 0 18%, transparent 19%),
     linear-gradient(160deg, #6f9fc9 0%, #e7b98a 55%, #6b4a39 100%);
-  transition: border-color 0.2s, transform 0.2s;
 }
 
 .filter-option:hover .filter-preview {
@@ -993,3 +1022,15 @@ kbd {
     display: none;
   }
 }
+
+/* Compact filter picker in the booth so the shutter stays in view */
+.booth-controls .filter-grid {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px 8px;
+}
+
+.booth-controls .filter-option {
+  font-size: 8px;
+  text-align: center;
+}
+
