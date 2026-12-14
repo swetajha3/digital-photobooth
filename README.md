@@ -2,6 +2,10 @@
 
 To turn pictures into memories with frames and cute filters.
 
+**▶ Try it live: [swetajha3.github.io/digital-photobooth](https://swetajha3.github.io/digital-photobooth/)**
+
+Works on desktop and mobile — just allow camera access when your browser asks.
+
 ## Features
 
 - Live camera preview (mirrored selfie view, can be toggled off)
@@ -22,7 +26,10 @@ To turn pictures into memories with frames and cute filters.
 
 ## Running it
 
-Open `index.html` in a modern browser. Camera access needs a secure context,
+The easiest way is the [live site](https://swetajha3.github.io/digital-photobooth/), deployed with
+GitHub Pages from the `main` branch (every push to `main` updates it).
+
+To run it locally, open `index.html` in a modern browser. Camera access needs a secure context,
 so if the camera won't start, serve the folder locally, for example:
 
 ```
