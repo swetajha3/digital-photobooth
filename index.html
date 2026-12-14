@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">
   <link rel="stylesheet" href="style.css">
 
   <title>Memory Booth — Digital Photobooth</title>
@@ -18,7 +18,8 @@
   <main>
 
     <!-- 01 · LANDING -->
-    <section id="landing" class="page landing">
+    <section id="landing" class="page landing theme-paper">
+      <div class="collage" data-collage="landing" aria-hidden="true"></div>
 
       <nav class="topbar">
         <span class="brand">MB.</span>
@@ -30,7 +31,7 @@
         <div class="intro">
           <p class="eyebrow">YOUR LITTLE CORNER OF MEMORIES</p>
 
-          <h1>Memory<br><span>Booth.</span></h1>
+          <h1 data-ransom="all">Memory<br><span>Booth.</span></h1>
 
           <p class="description">
             Some moments deserve more than a camera roll.
@@ -46,11 +47,15 @@
         <div class="landing-visual" aria-hidden="true">
           <div class="visual-label">01 — A MOMENT IN TIME</div>
 
-          <div class="preview-strip">
-            <div class="preview-frame"></div>
-            <div class="preview-frame"></div>
-            <div class="preview-frame"></div>
-            <span class="preview-mark">MEMORY BOOTH</span>
+          <div class="preview-wrap">
+            <div class="preview-strip">
+              <span class="tape-piece"></span>
+              <div class="preview-frame"></div>
+              <div class="preview-frame"></div>
+              <div class="preview-frame"></div>
+              <span class="preview-mark">Memory Booth</span>
+            </div>
+            <div class="retro-stamp"><span>4 POSES</span><strong>25¢</strong><span>INSTANT</span></div>
           </div>
 
           <p class="strip-caption">A LITTLE SOMETHING TO KEEP.</p>
@@ -67,7 +72,8 @@
 
 
     <!-- 02 · LAYOUT -->
-    <section id="grid-selection" class="page selection-page" hidden>
+    <section id="grid-selection" class="page selection-page theme-paper" hidden>
+      <div class="collage" data-collage="layout" aria-hidden="true"></div>
 
       <nav class="topbar">
         <button class="back-link" data-go="landing">← Back</button>
@@ -78,7 +84,7 @@
 
         <div class="selection-heading">
           <p class="eyebrow">BEFORE THE FLASH</p>
-          <h2>Choose your<br><em>frame.</em></h2>
+          <h2 data-ransom="all">Choose your<br><em>frame.</em></h2>
           <p class="description">
             How many moments are we keeping today?
           </p>
@@ -142,7 +148,7 @@
 
 
     <!-- 03 · BOOTH -->
-    <section id="camera-section" class="page booth-page" hidden>
+    <section id="camera-section" class="page booth-page theme-paper" hidden>
 
       <nav class="topbar">
         <button class="back-link" data-go="grid-selection">← Change layout</button>
@@ -154,7 +160,14 @@
         <div class="booth-stage">
           <div class="booth-heading">
             <p class="eyebrow">LIGHTS, CAMERA</p>
-            <h2>Ready for your <em>close-up?</em></h2>
+            <h2 data-ransom="em">Ready for your <em>close-up?</em></h2>
+          </div>
+
+          <div class="instant-camera">
+          <div class="camera-top" aria-hidden="true">
+            <span class="flash-window" id="flash-window"></span>
+            <span class="camera-badge">MB · INSTANT</span>
+            <span class="viewfinder"></span>
           </div>
 
           <div class="camera-container" id="camera-container">
@@ -175,7 +188,18 @@
             <div class="flash" id="flash"></div>
           </div>
 
-          <div class="shots-tray" id="shots-tray" aria-label="Photos taken so far"></div>
+          <div class="camera-bottom">
+            <div class="print-slot" aria-hidden="true"></div>
+            <div class="shutter-wrap">
+              <span class="shutter-label" id="shutter-label">Turn on the camera</span>
+              <button id="capture" class="shutter" disabled aria-label="Start photoshoot">
+                <span class="shutter-cap"></span>
+              </button>
+            </div>
+          </div>
+          </div>
+
+          <div class="shots-tray" id="shots-tray" aria-label="Your prints"></div>
         </div>
 
         <aside class="booth-controls">
@@ -216,10 +240,14 @@
             </label>
           </div>
 
-          <button id="capture" class="btn btn-primary btn-wide" disabled>
-            Start photoshoot <span aria-hidden="true">●</span>
-          </button>
-          <p class="hint">Tip: press <kbd>Space</kbd> to start.</p>
+          <p class="hint" id="booth-hint">Press the shutter or <kbd>Space</kbd> to start.</p>
+
+          <div class="finish-panel" id="finish-panel" hidden>
+            <p class="finish-title">That's a wrap!</p>
+            <p class="finish-copy">All your prints are out. Happy with them?</p>
+            <button id="finish-print" class="btn btn-primary btn-wide">Finish &amp; Print <span aria-hidden="true">↗</span></button>
+            <button id="reshoot" class="btn btn-ghost btn-wide">Retake photos</button>
+          </div>
 
         </aside>
       </div>
@@ -233,7 +261,7 @@
 
 
     <!-- 04 · RESULT -->
-    <section id="result-section" class="page result-page" hidden>
+    <section id="result-section" class="page result-page theme-paper" hidden>
 
       <nav class="topbar">
         <span class="brand">MB.</span>
@@ -242,14 +270,32 @@
 
       <div class="result-layout">
 
-        <div class="result-preview">
-          <canvas id="strip-canvas" aria-label="Your finished photostrip"></canvas>
+        <div class="result-preview" id="result-preview">
+          <div class="segmented view-toggle" id="view-toggle" role="tablist">
+            <button data-view="strip" class="active" role="tab" aria-selected="true">Photostrip</button>
+            <button data-view="scrapbook" role="tab" aria-selected="false">Scrapbook</button>
+          </div>
+
+          <div class="view-strip" id="view-strip">
+            <div class="strip-stage" id="strip-stage">
+              <canvas id="strip-canvas" aria-label="Your finished photostrip"></canvas>
+              <div class="sticker-layer" id="sticker-layer"></div>
+            </div>
+          </div>
+
+          <div class="scrapbook" id="scrapbook" hidden>
+            <div class="scrapbook-head">
+              <span class="scrapbook-title">our little scrapbook</span>
+              <span class="scrapbook-count" id="scrapbook-count"></span>
+            </div>
+            <div class="scrapbook-grid" id="scrapbook-grid"></div>
+          </div>
         </div>
 
         <aside class="result-controls">
           <div>
             <p class="eyebrow">FRESHLY DEVELOPED</p>
-            <h2>Your <em>memories.</em></h2>
+            <h2 data-ransom="em">Your <em>memories.</em></h2>
           </div>
 
           <div class="control-group">
@@ -261,9 +307,13 @@
 
           <div class="control-group">
             <div class="control-heading">
-              <span>02 / STRIP COLOUR</span>
+              <span>02 / STRIP STYLE</span>
             </div>
-            <div class="swatches" id="strip-colors"></div>
+            <div class="segmented" id="strip-style">
+              <button data-style="instant" class="active">Instant</button>
+              <button data-style="classic">Classic</button>
+            </div>
+            <div class="swatches" id="strip-colors" hidden></div>
           </div>
 
           <div class="control-group">
@@ -276,6 +326,25 @@
               <span class="toggle-track"></span>
               Print the date
             </label>
+          </div>
+
+          <div class="control-group">
+            <div class="control-heading">
+              <span>04 / CUTOUTS</span>
+              <span>TAP TO ADD · DRAG TO PLACE</span>
+            </div>
+            <div class="sticker-tray" id="sticker-tray"></div>
+            <div class="sticker-tools" id="sticker-tools">
+              <span class="sticker-tools-label" id="sticker-tools-label">Pick a cutout to edit it</span>
+              <div class="sticker-tool-buttons">
+                <button data-tool="rotl" aria-label="Rotate left" disabled>↺</button>
+                <button data-tool="rotr" aria-label="Rotate right" disabled>↻</button>
+                <button data-tool="smaller" aria-label="Smaller" disabled>−</button>
+                <button data-tool="bigger" aria-label="Bigger" disabled>+</button>
+                <button data-tool="remove" aria-label="Remove cutout" disabled>✕</button>
+              </div>
+            </div>
+            <button class="link-btn" id="clear-stickers" hidden>Clear all cutouts</button>
           </div>
 
           <div class="result-actions">
@@ -294,12 +363,72 @@
 
     </section>
 
+    <!-- 05 · PROCESSING & PRINT -->
+    <section id="print-section" class="page print-page" hidden>
+
+      <!-- Step 1: darkroom processing -->
+      <div class="processing" id="processing" role="status" aria-live="polite">
+        <div class="safelight" aria-hidden="true"></div>
+        <div class="film" aria-hidden="true">
+          <div class="film-track" id="film-track"></div>
+        </div>
+        <p class="processing-text" id="processing-text">Developing your memories…</p>
+        <div class="processing-meter" aria-hidden="true"><span id="processing-meter"></span></div>
+        <p class="processing-sub">DARKROOM IN USE · PLEASE WAIT</p>
+      </div>
+
+      <!-- Steps 2 & 3: the printer and the reveal -->
+      <div class="print-stage theme-paper" id="print-stage" hidden>
+        <div class="collage" data-collage="print" aria-hidden="true"></div>
+        <nav class="topbar">
+          <span class="brand">MB.</span>
+          <span class="edition">MEMORY BOOTH / 05</span>
+        </nav>
+
+        <div class="print-layout">
+          <div class="printer-col">
+            <div class="printer" id="printer" aria-hidden="true">
+              <div class="printer-sign">
+                <span class="bulbs"></span>
+                <span class="sign-text">Photos</span>
+                <span class="bulbs"></span>
+              </div>
+              <div class="printer-body">
+                <div class="printer-panel">
+                  <span class="lamp" id="printer-lamp"></span>
+                  <span class="printer-display" id="printer-display">WARMING UP</span>
+                  <span class="coin-slot"><span>25¢</span></span>
+                </div>
+                <div class="printer-grille"></div>
+                <div class="printer-slot"></div>
+              </div>
+              <div class="printer-feet"></div>
+            </div>
+
+            <div class="strip-feed" id="strip-feed">
+              <div class="strip-paper" id="strip-paper">
+                <canvas id="instant-strip" aria-label="Your printed photo strip"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <aside class="reveal" id="reveal" hidden>
+            <p class="eyebrow">FRESH FROM THE BOOTH</p>
+            <h2 data-ransom="em">A little piece of today, <em>saved forever.</em></h2>
+            <p class="description">Still warm from the printer. Keep it, share it, or pose for another round.</p>
+            <div class="reveal-actions">
+              <button id="download-instant" class="btn btn-primary btn-wide">Download photo strip <span aria-hidden="true">↓</span></button>
+              <button id="print-retake" class="btn btn-ghost">Retake</button>
+              <button id="print-new" class="btn btn-ghost">New session</button>
+              <button id="print-customise" class="btn btn-ghost reveal-wide">Customise &amp; scrapbook <span aria-hidden="true">↗</span></button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <div id="developing" class="developing" hidden>
-    <div class="developing-animation"></div>
-    <p>Developing your memories…</p>
-  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
