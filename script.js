@@ -463,7 +463,7 @@ async function runShoot() {
     const shot = takePhoto();
     state.photos.push(shot);
     fillTraySlot(i, shot);
-    setTimeout(playEjectSound, 250);
+    setTimeout(() => playEjectSound(1.1), 250);
 
     await sleep(800);
     if (cancelled()) return;
@@ -582,27 +582,113 @@ function beep(freq) {
   osc.stop(ac.currentTime + 0.13);
 }
 
-// The motor whirr of a print being pushed out of the camera.
-function playEjectSound() {
+// Shared white-noise buffer (2s), reused by the film sounds below.
+let noiseBuffer = null;
+function getNoise(ac) {
+  if (noiseBuffer && noiseBuffer.sampleRate === ac.sampleRate) return noiseBuffer;
+  const len = ac.sampleRate * 2;
+  noiseBuffer = ac.createBuffer(1, len, ac.sampleRate);
+  const d = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return noiseBuffer;
+}
+
+// A short mechanical click / clunk made of filtered noise.
+function mechClick(ac, out, when, { freq = 2200, q = 2, level = 0.5, decay = 0.025 } = {}) {
+  const src = ac.createBufferSource();
+  src.buffer = getNoise(ac);
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = freq;
+  bp.Q.value = q;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(level, when + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + decay);
+  src.connect(bp).connect(g).connect(out);
+  src.start(when, Math.random() * 1.5);
+  src.stop(when + decay + 0.01);
+}
+
+// An instant film camera spitting out a print: a click as the gears engage,
+// a buzzy geared motor with a ratchety tick, paper sliding through the
+// rollers, then a clunk as the motor stops.
+function playEjectSound(duration = 1.1, { finalClunk = true } = {}) {
   const ac = getAudio();
   if (!ac) return;
-  const t = ac.currentTime;
-  const osc = ac.createOscillator();
-  const lp = ac.createBiquadFilter();
-  const gain = ac.createGain();
-  osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(70, t);
-  osc.frequency.linearRampToValueAtTime(95, t + 0.15);
-  osc.frequency.linearRampToValueAtTime(80, t + 0.7);
-  lp.type = "lowpass";
-  lp.frequency.value = 520;
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.06, t + 0.05);
-  gain.gain.setValueAtTime(0.06, t + 0.6);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
-  osc.connect(lp).connect(gain).connect(ac.destination);
-  osc.start(t);
-  osc.stop(t + 0.8);
+  duration = Math.max(0.4, duration); // keep the envelope stages in order
+  const t = ac.currentTime + 0.01;
+  const end = t + duration;
+
+  const out = ac.createGain();
+  out.gain.value = 0.9;
+  out.connect(ac.destination);
+
+  // Gears engaging
+  mechClick(ac, out, t, { freq: 1800, q: 1.5, level: 0.35, decay: 0.03 });
+  mechClick(ac, out, t + 0.035, { freq: 900, q: 1, level: 0.25, decay: 0.04 });
+
+  // Motor: a square wave whose pitch spins up, sags under load, and spins down
+  const motor = ac.createOscillator();
+  motor.type = "square";
+  motor.frequency.setValueAtTime(60, t);
+  motor.frequency.exponentialRampToValueAtTime(150, t + 0.12);
+  motor.frequency.linearRampToValueAtTime(132, t + duration * 0.6);
+  motor.frequency.linearRampToValueAtTime(140, end - 0.08);
+  motor.frequency.exponentialRampToValueAtTime(70, end);
+
+  // Gear-tooth flutter: amplitude-modulate the motor for that "zzzrrt" grind
+  const flutter = ac.createOscillator();
+  flutter.type = "sawtooth";
+  flutter.frequency.value = 38;
+  const flutterDepth = ac.createGain();
+  flutterDepth.gain.value = 0.45;
+  const motorAmp = ac.createGain();
+  motorAmp.gain.value = 0.55;
+  flutter.connect(flutterDepth).connect(motorAmp.gain);
+
+  const motorBp = ac.createBiquadFilter();
+  motorBp.type = "bandpass";
+  motorBp.frequency.value = 700;
+  motorBp.Q.value = 0.9;
+  const motorGain = ac.createGain();
+  motorGain.gain.setValueAtTime(0.0001, t);
+  motorGain.gain.exponentialRampToValueAtTime(0.07, t + 0.06);
+  motorGain.gain.setValueAtTime(0.07, end - 0.07);
+  motorGain.gain.exponentialRampToValueAtTime(0.0001, end);
+  motor.connect(motorAmp).connect(motorBp).connect(motorGain).connect(out);
+
+  // Paper sliding between the rollers: soft, papery hiss
+  const paper = ac.createBufferSource();
+  paper.buffer = getNoise(ac);
+  paper.loop = true;
+  const paperBp = ac.createBiquadFilter();
+  paperBp.type = "bandpass";
+  paperBp.frequency.setValueAtTime(2600, t);
+  paperBp.frequency.linearRampToValueAtTime(3400, end);
+  paperBp.Q.value = 0.7;
+  const paperGain = ac.createGain();
+  paperGain.gain.setValueAtTime(0.0001, t);
+  paperGain.gain.exponentialRampToValueAtTime(0.05, t + 0.15);
+  paperGain.gain.linearRampToValueAtTime(0.035, end - 0.1);
+  paperGain.gain.exponentialRampToValueAtTime(0.0001, end + 0.05);
+  paper.connect(paperBp).connect(paperGain).connect(out);
+
+  // Ratchet ticks from the gear train, slightly irregular
+  for (let s = t + 0.08; s < end - 0.06; s += 0.045 + Math.random() * 0.012) {
+    mechClick(ac, out, s, { freq: 3200 + Math.random() * 800, q: 4, level: 0.06 + Math.random() * 0.03, decay: 0.012 });
+  }
+
+  // Motor stops: a dull clunk
+  if (finalClunk) {
+    mechClick(ac, out, end, { freq: 420, q: 1.2, level: 0.45, decay: 0.08 });
+    mechClick(ac, out, end + 0.01, { freq: 2000, q: 2, level: 0.15, decay: 0.02 });
+  }
+
+  [motor, flutter, paper].forEach((n) => {
+    n.start(t);
+    n.stop(end + 0.12);
+  });
 }
 
 function playShutterSound() {
@@ -1350,7 +1436,7 @@ async function feedStrip(frames, alive) {
     const step = Math.floor(((anim.currentTime || 0) / total) * steps);
     if (step !== lastStep && step < steps) {
       lastStep = step;
-      playEjectSound();
+      playEjectSound(stepTime / 1000);
     }
     const bottom = stripPaper.getBoundingClientRect().bottom;
     const over = bottom - window.innerHeight + 40;
