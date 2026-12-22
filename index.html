@@ -3,436 +3,356 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A little digital photobooth to capture memories.">
-  <meta name="theme-color" content="#efe6d6">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='14' width='48' height='38' rx='9' fill='%23efe6d6' stroke='%235c3625' stroke-width='3'/%3E%3Crect x='8' y='38' width='48' height='14' rx='0' fill='%238a5a3f'/%3E%3Ccircle cx='32' cy='31' r='10' fill='%232e2621' stroke='%23d6c8b1' stroke-width='3'/%3E%3Ccircle cx='46' cy='21' r='3' fill='%23b0523a'/%3E%3C/svg%3E">
-
+  <title>Snapsy Photobooth</title>
+  <meta name="description" content="A cute photobooth in your browser. Pose, capture, repeat. Photos never leave your device.">
+  <meta name="theme-color" content="#6D0F1E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23D9739F'/%3E%3Ccircle cx='24' cy='29' r='3.5' fill='%23FAF3D6'/%3E%3Ccircle cx='40' cy='29' r='3.5' fill='%23FAF3D6'/%3E%3Cpath d='M24 39 Q32 47 40 39' fill='none' stroke='%23FAF3D6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Quicksand:wght@400;500;600;700&family=Sniglet:wght@400;800&display=swap">
   <link rel="stylesheet" href="style.css">
-
-  <title>Memory Booth — Digital Photobooth</title>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <main>
+  <!-- Reusable doodle symbols -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo-face" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="17" fill="#7A1426" stroke="#D4AF6A" stroke-width="2"/>
+      <path d="M8 15 C10 6 22 3 30 8" fill="none" stroke="#FAF3D6" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="14.5" cy="20" r="2.2" fill="#FAF3D6"/><circle cx="25.5" cy="20" r="2.2" fill="#FAF3D6"/>
+      <path d="M15 26 Q20 31 25 26" fill="none" stroke="#FAF3D6" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M34 4 Q34 8 38 8 Q34 8 34 12 Q34 8 30 8 Q34 8 34 4Z" fill="#D4AF6A"/>
+    </symbol>
+    <symbol id="spark" viewBox="-10 -10 20 20">
+      <path d="M0 -10 Q0 0 10 0 Q0 0 0 10 Q0 0 -10 0 Q0 0 0 -10Z" fill="#D4AF6A"/>
+    </symbol>
+  </svg>
 
-    <!-- 01 · LANDING -->
-    <section id="landing" class="page landing theme-paper">
-      <div class="collage" data-collage="landing" aria-hidden="true"></div>
+  <!-- corner decorations for wide screens (cut from assets/bg-christmas.jpg) -->
+  <div class="decor" aria-hidden="true">
+    <img class="decor-tl" src="assets/corner-tl.png" alt="">
+    <img class="decor-tr" src="assets/corner-tr.png" alt="">
+    <img class="decor-bl" src="assets/corner-bl.png" alt="">
+    <img class="decor-br" src="assets/corner-br.png" alt="">
+  </div>
 
-      <nav class="topbar">
-        <span class="brand">MB.</span>
-        <span class="edition">A DIGITAL PHOTOBOOTH · EST. 2026</span>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Snapsy home">
+      <svg class="brand-mark" aria-hidden="true"><use href="#logo-face"/></svg>
+      <span>Snapsy</span>
+    </a>
+    <div class="menu-wrap">
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">
+        <span aria-hidden="true">☰</span> Menu
+      </button>
+      <nav class="menu" id="menu" aria-label="Main" hidden>
+        <a href="#/">Home</a>
+        <a href="#/frame">Templates</a>
+        <a href="#/build">Build Your Own</a>
+        <a href="#/about">About</a>
+        <a href="#/privacy">Privacy</a>
       </nav>
+    </div>
+  </header>
 
-      <div class="landing-content">
+  <main id="main" tabindex="-1">
 
-        <div class="intro">
-          <p class="eyebrow">YOUR LITTLE CORNER OF MEMORIES</p>
+    <!-- ============ 1. Landing ============ -->
+    <section class="screen screen-home" id="screen-home" data-screen="home" aria-labelledby="homeTitle">
+      <h1 class="home-title" id="homeTitle">Snapsy <span>Photobooth</span></h1>
+      <p class="tagline">Pose. Capture. Repeat.</p>
 
-          <h1 data-ransom="all">Memory<br><span>Booth.</span></h1>
-
-          <p class="description">
-            Some moments deserve more than a camera roll.
-            Step inside, strike a pose, and take a little
-            piece of the moment home.
-          </p>
-
-          <button id="start" class="btn btn-primary">
-            Get started <span aria-hidden="true">↗</span>
-          </button>
-        </div>
-
-        <div class="landing-visual" aria-hidden="true">
-          <div class="visual-label">01 — A MOMENT IN TIME</div>
-
-          <div class="preview-wrap">
-            <div class="preview-strip">
-              <span class="tape-piece"></span>
-              <div class="preview-frame"></div>
-              <div class="preview-frame"></div>
-              <div class="preview-frame"></div>
-              <span class="preview-mark">Memory Booth</span>
-            </div>
-            <div class="retro-stamp"><span>4 POSES</span><strong>25¢</strong><span>INSTANT</span></div>
+      <div class="collage" aria-hidden="true">
+        <div class="collage-row">
+          <!-- 1: bangs + long hair -->
+          <div class="tile t-md" style="--tilt:-4deg;--d:0s">
+            <svg viewBox="0 0 120 120">
+              <g class="ln">
+                <path d="M31 70 C26 40 44 24 60 24 C78 24 96 40 89 70 C92 84 90 96 84 104"/>
+                <path d="M31 70 C28 84 30 96 36 104"/>
+                <ellipse cx="60" cy="68" rx="25" ry="28"/>
+                <path d="M36 54 C46 52 53 46 55 36 M55 40 C61 49 73 53 84 53"/>
+                <path d="M47 70 q4 -5 8 0 M65 70 q4 -5 8 0"/>
+                <path d="M54 82 q6 6 12 0"/>
+              </g>
+              <g class="bl"><ellipse cx="45" cy="79" rx="5" ry="3"/><ellipse cx="75" cy="79" rx="5" ry="3"/></g>
+              <use href="#spark" x="92" y="12" width="18" height="18"/><use href="#spark" x="10" y="20" width="12" height="12"/>
+            </svg>
           </div>
-
-          <p class="strip-caption">A LITTLE SOMETHING TO KEEP.</p>
+          <!-- 2: top bun -->
+          <div class="tile t-lg" style="--tilt:3deg;--d:.4s">
+            <svg viewBox="0 0 120 120">
+              <g class="ln">
+                <circle cx="60" cy="30" r="11"/>
+                <circle cx="60" cy="70" r="28"/>
+                <path d="M33 64 C36 46 50 40 60 42 C72 41 85 48 87 64"/>
+                <path d="M52 79 q8 9 16 0"/>
+              </g>
+              <g class="dt"><circle cx="50" cy="70" r="2.8"/><circle cx="70" cy="70" r="2.8"/></g>
+              <g class="bl"><ellipse cx="42" cy="80" rx="5" ry="3"/><ellipse cx="78" cy="80" rx="5" ry="3"/></g>
+              <use href="#spark" x="90" y="20" width="16" height="16"/><use href="#spark" x="16" y="88" width="12" height="12"/>
+            </svg>
+          </div>
+          <!-- 3: curly hair, wink -->
+          <div class="tile t-sm" style="--tilt:-2deg;--d:.8s">
+            <svg viewBox="0 0 120 120">
+              <g class="ln">
+                <circle cx="60" cy="68" r="28"/>
+                <path d="M33 60 q-6 -12 6 -16 q-1 -11 11 -11 q4 -9 13 -5 q9 -6 15 3 q11 -2 11 9 q9 5 4 16"/>
+                <path d="M46 70 q4 -4 8 0"/>
+                <path d="M50 80 q10 9 20 0"/>
+              </g>
+              <g class="dt"><circle cx="70" cy="69" r="2.8"/></g>
+              <g class="bl"><ellipse cx="43" cy="78" rx="5" ry="3"/><ellipse cx="77" cy="78" rx="5" ry="3"/></g>
+              <use href="#spark" x="94" y="86" width="16" height="16"/>
+            </svg>
+          </div>
         </div>
-
+        <div class="collage-row offset">
+          <!-- 4: cat-ear beanie -->
+          <div class="tile t-sm" style="--tilt:5deg;--d:.2s">
+            <svg viewBox="0 0 120 120">
+              <g class="ln">
+                <circle cx="60" cy="72" r="27"/>
+                <path d="M33 64 C33 46 46 38 60 38 C74 38 87 46 87 64 Z"/>
+                <path d="M39 47 L36 26 L53 39 M81 47 L84 26 L67 39"/>
+                <path d="M53 83 q3.5 4 7 0 q3.5 4 7 0"/>
+              </g>
+              <g class="dt"><circle cx="50" cy="73" r="3.2"/><circle cx="70" cy="73" r="3.2"/></g>
+              <g class="bl"><ellipse cx="42" cy="82" rx="5" ry="3"/><ellipse cx="78" cy="82" rx="5" ry="3"/></g>
+              <use href="#spark" x="92" y="14" width="16" height="16"/><use href="#spark" x="12" y="84" width="12" height="12"/>
+            </svg>
+          </div>
+          <!-- 5: glasses -->
+          <div class="tile t-lg" style="--tilt:-3deg;--d:.6s">
+            <svg viewBox="0 0 120 120">
+              <g class="ln">
+                <circle cx="60" cy="66" r="29"/>
+                <path d="M31 62 C30 40 44 30 60 30 C78 30 90 40 89 60 C80 52 70 46 60 44 C50 48 40 54 31 62"/>
+                <circle cx="48" cy="68" r="9"/><circle cx="72" cy="68" r="9"/><path d="M57 67 L63 67"/>
+                <path d="M53 83 q7 6 14 0"/>
+              </g>
+              <g class="dt"><circle cx="48" cy="68" r="2.2"/><circle cx="72" cy="68" r="2.2"/></g>
+              <g class="bl"><ellipse cx="41" cy="83" rx="5" ry="3"/><ellipse cx="79" cy="83" rx="5" ry="3"/></g>
+              <use href="#spark" x="8" y="14" width="18" height="18"/><use href="#spark" x="96" y="92" width="12" height="12"/>
+            </svg>
+          </div>
+          <!-- 6: pigtails -->
+          <div class="tile t-md" style="--tilt:2deg;--d:1s">
+            <svg viewBox="0 0 120 120">
+              <g class="ln">
+                <circle cx="60" cy="70" r="27"/>
+                <path d="M33 66 C33 46 46 40 60 40 C74 40 87 46 87 66 M60 40 L60 50"/>
+                <circle cx="25" cy="58" r="11"/><circle cx="95" cy="58" r="11"/>
+                <path d="M34 60 L37 63 M86 60 L83 63"/>
+                <ellipse cx="60" cy="83" rx="4" ry="5"/>
+              </g>
+              <g class="dt"><circle cx="50" cy="72" r="2.8"/><circle cx="70" cy="72" r="2.8"/></g>
+              <g class="bl"><ellipse cx="43" cy="80" rx="5" ry="3"/><ellipse cx="77" cy="80" rx="5" ry="3"/></g>
+              <use href="#spark" x="54" y="10" width="16" height="16"/>
+            </svg>
+          </div>
+        </div>
       </div>
 
-      <footer class="page-footer">
-        <span>NO RULES. JUST MEMORIES.</span>
-        <span>MADE FOR THE MOMENT.</span>
-      </footer>
-
+      <a class="btn btn-pink btn-xl" href="#/frame">Start</a>
+      <p class="home-note">Your photos stay on your device. Always.</p>
     </section>
 
+    <!-- ============ 2. Choose your frame ============ -->
+    <section class="screen" id="screen-frame" data-screen="frame" aria-labelledby="frameTitle" hidden>
+      <h2 class="screen-title" id="frameTitle">Your Frame</h2>
+      <p class="screen-sub">Pick a template or build your own</p>
 
-    <!-- 02 · LAYOUT -->
-    <section id="grid-selection" class="page selection-page theme-paper" hidden>
-      <div class="collage" data-collage="layout" aria-hidden="true"></div>
-
-      <nav class="topbar">
-        <button class="back-link" data-go="landing">← Back</button>
-        <span class="edition">MEMORY BOOTH / 02</span>
-      </nav>
-
-      <div class="selection-content">
-
-        <div class="selection-heading">
-          <p class="eyebrow">BEFORE THE FLASH</p>
-          <h2 data-ransom="all">Choose your<br><em>frame.</em></h2>
-          <p class="description">
-            How many moments are we keeping today?
-          </p>
-        </div>
-
-        <div class="grid" role="radiogroup" aria-label="Number of frames">
-
-          <button class="strip-option" data-frames="2" role="radio" aria-checked="false">
-            <div class="photostrip">
-              <div class="photo"></div>
-              <div class="photo"></div>
-            </div>
-            <span>02 FRAMES</span>
-          </button>
-
-          <button class="strip-option" data-frames="3" role="radio" aria-checked="false">
-            <div class="photostrip">
-              <div class="photo"></div>
-              <div class="photo"></div>
-              <div class="photo"></div>
-            </div>
-            <span>03 FRAMES</span>
-          </button>
-
-          <button class="strip-option" data-frames="4" role="radio" aria-checked="false">
-            <div class="photostrip">
-              <div class="photo"></div>
-              <div class="photo"></div>
-              <div class="photo"></div>
-              <div class="photo"></div>
-            </div>
-            <span>04 FRAMES</span>
-          </button>
-
-          <button class="strip-option" data-frames="6" role="radio" aria-checked="false">
-            <div class="photostrip two-col">
-              <div class="photo"></div>
-              <div class="photo"></div>
-              <div class="photo"></div>
-              <div class="photo"></div>
-              <div class="photo"></div>
-              <div class="photo"></div>
-            </div>
-            <span>06 FRAMES</span>
-          </button>
-
-        </div>
-
-        <button id="continue" class="btn btn-primary" disabled>
-          Continue <span aria-hidden="true">↗</span>
-        </button>
-
+      <div class="segmented" role="tablist" aria-label="Frame source">
+        <button role="tab" id="tabTemplates" aria-controls="panelTemplates" aria-selected="true">✦ Templates</button>
+        <button role="tab" id="tabCustom" aria-controls="panelCustom" aria-selected="false" tabindex="-1">✎ Build Your Own</button>
       </div>
 
-      <footer class="page-footer">
-        <span>NO RULES. JUST MEMORIES.</span>
-        <span>02 — SELECT YOUR STRIP</span>
-      </footer>
+      <!-- Templates tab -->
+      <div class="panel" id="panelTemplates" role="tabpanel" aria-labelledby="tabTemplates">
+        <div class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Templates">
+          <button class="round-btn car-arrow prev" id="carPrev" aria-label="Previous template">‹</button>
+          <div class="car-stage" id="carStage"></div>
+          <button class="round-btn car-arrow next" id="carNext" aria-label="Next template">›</button>
+        </div>
+        <div class="car-caption">
+          <span class="car-name" id="carName" aria-live="polite"></span>
+          <button class="round-btn small" id="shareTemplate" aria-label="Copy a link to this template">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <p class="car-count" id="carCount"></p>
+        <button class="btn btn-pink btn-lg" id="useTemplate">Use this template</button>
+      </div>
 
+      <!-- Build your own tab -->
+      <div class="panel" id="panelCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
+        <div class="build">
+          <div class="build-col">
+            <h3 class="label">Choose layout</h3>
+            <div class="layout-grid" id="layoutGrid"></div>
+
+            <h3 class="label">Frame color</h3>
+            <div class="swatches" id="swatches"></div>
+            <div class="slider-wrap">
+              <button class="chip" id="slidersBtn" aria-expanded="false" aria-controls="sliders">⚙ Sliders</button>
+              <div class="sliders" id="sliders" hidden>
+                <label>Hue <input type="range" id="hue" min="0" max="360" value="330"></label>
+                <label>Saturation <input type="range" id="sat" min="0" max="100" value="60"></label>
+                <label>Lightness <input type="range" id="light" min="0" max="100" value="80"></label>
+                <div class="slider-out"><span class="slider-chip" id="sliderChip"></span><code id="sliderHex"></code></div>
+              </div>
+            </div>
+          </div>
+          <div class="build-col preview-col">
+            <h3 class="label">Preview</h3>
+            <div class="preview-card" id="customPreview"><span class="placeholder">Pick a layout</span></div>
+            <p class="preview-caption" id="customCaption">&nbsp;</p>
+          </div>
+        </div>
+        <button class="btn btn-pink btn-lg" id="customNext" disabled>Next →</button>
+      </div>
     </section>
 
+    <!-- ============ 3. Capture ============ -->
+    <section class="screen" id="screen-capture" data-screen="capture" aria-labelledby="captureTitle" hidden>
+      <h2 class="screen-title" id="captureTitle">Strike a pose</h2>
+      <p class="screen-sub" id="captureSub">Photo 1 of 3</p>
 
-    <!-- 03 · BOOTH -->
-    <section id="camera-section" class="page booth-page theme-paper" hidden>
-
-      <nav class="topbar">
-        <button class="back-link" data-go="grid-selection">← Change layout</button>
-        <span class="edition">MEMORY BOOTH / 03</span>
-      </nav>
-
-      <div class="booth-layout">
-
-        <div class="booth-stage">
-          <div class="booth-heading">
-            <p class="eyebrow">LIGHTS, CAMERA</p>
-            <h2 data-ransom="em">Ready for your <em>close-up?</em></h2>
+      <div class="capture">
+        <div class="cam-col">
+          <div class="cam-frame" id="camFrame">
+            <video id="video" class="cam-video" playsinline muted autoplay></video>
+            <video id="videoGlow" class="cam-video cam-glow" playsinline muted autoplay aria-hidden="true"></video>
+            <div class="cam-tint" id="camTint"></div>
+            <div class="countdown" id="countdown" aria-live="assertive"></div>
+            <div class="cam-message" id="camMessage" hidden>
+              <svg viewBox="0 0 120 120" class="sad-cam" aria-hidden="true">
+                <rect x="18" y="34" width="84" height="62" rx="16" fill="#FAF3D6" stroke="#8C6B5D" stroke-width="4"/>
+                <rect x="38" y="24" width="24" height="14" rx="5" fill="#FAF3D6" stroke="#8C6B5D" stroke-width="4"/>
+                <circle cx="60" cy="64" r="18" fill="#8C6B5D"/>
+                <path d="M52 60 q3 -3 6 0 M62 60 q3 -3 6 0 M53 72 q7 -6 14 0" stroke="#FAF3D6" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>
+              <h3 id="camMsgTitle">Camera's napping</h3>
+              <p id="camMsgText"></p>
+              <div class="cam-msg-actions">
+                <button class="btn btn-pink" id="camRetry">Try again</button>
+                <button class="btn btn-cream" id="camUpload2">Upload photos</button>
+              </div>
+            </div>
           </div>
 
-          <div class="instant-camera">
-          <div class="camera-top" aria-hidden="true">
-            <span class="flash-window" id="flash-window"></span>
-            <span class="camera-badge">MB · INSTANT</span>
-            <span class="viewfinder"></span>
-          </div>
-
-          <div class="camera-container" id="camera-container">
-            <video id="camera" autoplay playsinline muted></video>
-            <div class="camera-fx" id="camera-fx" aria-hidden="true"></div>
-
-            <div class="camera-placeholder" id="camera-placeholder">
-              <p>The booth is dark.</p>
-              <button id="enable-camera" class="btn btn-primary">Turn on camera</button>
-              <p class="camera-error" id="camera-error" role="alert" hidden></p>
+          <div class="controls">
+            <div class="control-group">
+              <span class="label">Timer</span>
+              <div class="mini-seg" id="timerSeg" role="radiogroup" aria-label="Countdown length">
+                <button role="radio" data-sec="3" aria-checked="true">3s</button>
+                <button role="radio" data-sec="5" aria-checked="false">5s</button>
+                <button role="radio" data-sec="10" aria-checked="false">10s</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="label">Filter</span>
+              <div class="filters" id="filters" role="radiogroup" aria-label="Live filter"></div>
             </div>
 
-            <div class="shot-counter" id="shot-counter" hidden>
-              FRAME <span id="shot-current">1</span> / <span id="frame-count">0</span>
-            </div>
-
-            <p id="countdown" aria-live="assertive"></p>
-            <div class="flash" id="flash"></div>
-          </div>
-
-          <div class="camera-bottom">
-            <div class="print-slot" aria-hidden="true"></div>
-            <div class="shutter-wrap">
-              <span class="shutter-label" id="shutter-label">Turn on the camera</span>
-              <button id="capture" class="shutter" disabled aria-label="Start photoshoot">
-                <span class="shutter-cap"></span>
+            <div class="shoot-row">
+              <label class="switch">
+                <input type="checkbox" id="autoMode">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Auto: take them all</span>
+              </label>
+              <button class="snap-btn" id="snapBtn" aria-label="Take photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l1.5-2h5L16 6h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
               </button>
+              <div class="side-tools">
+                <button class="btn btn-cream btn-sm" id="uploadBtn">⇪ Upload</button>
+                <button class="round-btn small" id="soundBtn" aria-pressed="true" aria-label="Sound on">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z" fill="currentColor"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
             </div>
+            <input type="file" id="fileInput" accept="image/*" multiple hidden>
           </div>
-          </div>
-
-          <div class="shots-tray" id="shots-tray" aria-label="Your prints"></div>
         </div>
 
-        <aside class="booth-controls">
-
-          <div class="control-group">
-            <div class="control-heading">
-              <span>01 / FILM STOCK</span>
-              <span>CHOOSE YOUR TONE</span>
-            </div>
-            <div class="filter-options" data-filter-group></div>
+        <aside class="frame-col" aria-label="Your frame">
+          <div class="frame-thumb" id="frameThumb"></div>
+          <p class="hint">Tap a photo to retake it</p>
+          <div class="slot-chips" id="slotChips"></div>
+          <div class="frame-actions">
+            <button class="link-btn" id="changeFrame">← Change frame</button>
+            <button class="link-btn" id="clearAll">Clear all</button>
           </div>
-
-          <div class="control-group">
-            <div class="control-heading">
-              <span>02 / TIMER</span>
-              <span>SECONDS PER SHOT</span>
-            </div>
-            <div class="segmented" id="timer-options">
-              <button data-timer="3" class="active">3s</button>
-              <button data-timer="5">5s</button>
-              <button data-timer="10">10s</button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <div class="control-heading">
-              <span>03 / SETTINGS</span>
-            </div>
-            <label class="toggle">
-              <input type="checkbox" id="mirror-toggle" checked>
-              <span class="toggle-track"></span>
-              Mirror view
-            </label>
-            <label class="toggle">
-              <input type="checkbox" id="sound-toggle" checked>
-              <span class="toggle-track"></span>
-              Shutter sound
-            </label>
-          </div>
-
-          <p class="hint" id="booth-hint">Press the shutter or <kbd>Space</kbd> to start.</p>
-
-          <div class="finish-panel" id="finish-panel" hidden>
-            <p class="finish-title">That's a wrap!</p>
-            <p class="finish-copy">All your prints are out. Happy with them?</p>
-            <button id="finish-print" class="btn btn-primary btn-wide">Finish &amp; Print <span aria-hidden="true">↗</span></button>
-            <button id="reshoot" class="btn btn-ghost btn-wide">Retake photos</button>
-          </div>
-
+          <button class="btn btn-pink btn-lg" id="toDecorate" disabled>Decorate →</button>
         </aside>
       </div>
-
-      <footer class="page-footer">
-        <span>STRIKE A POSE.</span>
-        <span>03 — SAY CHEESE</span>
-      </footer>
-
     </section>
 
+    <!-- ============ 4. Decorate + download ============ -->
+    <section class="screen" id="screen-decorate" data-screen="decorate" aria-labelledby="decTitle" hidden>
+      <h2 class="screen-title" id="decTitle">Make it cute</h2>
+      <p class="screen-sub">Drag stickers on, add a note, then save it</p>
 
-    <!-- 04 · RESULT -->
-    <section id="result-section" class="page result-page theme-paper" hidden>
-
-      <nav class="topbar">
-        <span class="brand">MB.</span>
-        <span class="edition">MEMORY BOOTH / 04</span>
-      </nav>
-
-      <div class="result-layout">
-
-        <div class="result-preview" id="result-preview">
-          <div class="segmented view-toggle" id="view-toggle" role="tablist">
-            <button data-view="strip" class="active" role="tab" aria-selected="true">Photostrip</button>
-            <button data-view="scrapbook" role="tab" aria-selected="false">Scrapbook</button>
-          </div>
-
-          <div class="view-strip" id="view-strip">
-            <div class="strip-stage" id="strip-stage">
-              <canvas id="strip-canvas" aria-label="Your finished photostrip"></canvas>
-              <div class="sticker-layer" id="sticker-layer"></div>
-            </div>
-          </div>
-
-          <div class="scrapbook" id="scrapbook" hidden>
-            <div class="scrapbook-head">
-              <span class="scrapbook-title">our little scrapbook</span>
-              <span class="scrapbook-count" id="scrapbook-count"></span>
-            </div>
-            <div class="scrapbook-grid" id="scrapbook-grid"></div>
+      <div class="decorate">
+        <div class="result-wrap">
+          <div class="result" id="result">
+            <canvas id="resultCanvas"></canvas>
+            <div class="sticker-layer" id="stickerLayer"></div>
           </div>
         </div>
 
-        <aside class="result-controls">
-          <div>
-            <p class="eyebrow">FRESHLY DEVELOPED</p>
-            <h2 data-ransom="em">Your <em>memories.</em></h2>
+        <div class="dec-panel">
+          <h3 class="label">Stickers</h3>
+          <div class="sticker-tray" id="stickerTray"></div>
+          <p class="hint small">Drag to move · pull the corner dot to size and spin · <kbd>Delete</kbd> removes</p>
+
+          <h3 class="label"><label for="caption">Text stamp</label></h3>
+          <input class="text-input" id="caption" maxlength="36" autocomplete="off">
+          <label class="check"><input type="checkbox" id="showDate" checked> Add today's date</label>
+
+          <div class="dec-actions">
+            <button class="btn btn-pink btn-lg" id="downloadBtn">⤓ Download PNG</button>
+            <button class="btn btn-cream" id="shareBtn">Share</button>
+            <button class="btn btn-cream" id="retakeBtn">Retake</button>
+            <button class="btn btn-cream" id="startOverBtn">Start over</button>
           </div>
-
-          <div class="control-group">
-            <div class="control-heading">
-              <span>01 / FILM STOCK</span>
-            </div>
-            <div class="filter-options" data-filter-group></div>
-          </div>
-
-          <div class="control-group">
-            <div class="control-heading">
-              <span>02 / STRIP STYLE</span>
-            </div>
-            <div class="segmented" id="strip-style">
-              <button data-style="instant" class="active">Instant</button>
-              <button data-style="classic">Classic</button>
-            </div>
-            <div class="swatches" id="strip-colors" hidden></div>
-          </div>
-
-          <div class="control-group">
-            <div class="control-heading">
-              <span>03 / CAPTION</span>
-            </div>
-            <input type="text" id="caption-input" class="text-input" maxlength="28" value="Memory Booth" aria-label="Caption text">
-            <label class="toggle">
-              <input type="checkbox" id="date-toggle" checked>
-              <span class="toggle-track"></span>
-              Print the date
-            </label>
-          </div>
-
-          <div class="control-group">
-            <div class="control-heading">
-              <span>04 / CUTOUTS</span>
-              <span>TAP TO ADD · DRAG TO PLACE</span>
-            </div>
-            <div class="sticker-tray" id="sticker-tray"></div>
-            <div class="sticker-tools" id="sticker-tools">
-              <span class="sticker-tools-label" id="sticker-tools-label">Pick a cutout to edit it</span>
-              <div class="sticker-tool-buttons">
-                <button data-tool="rotl" aria-label="Rotate left" disabled>↺</button>
-                <button data-tool="rotr" aria-label="Rotate right" disabled>↻</button>
-                <button data-tool="smaller" aria-label="Smaller" disabled>−</button>
-                <button data-tool="bigger" aria-label="Bigger" disabled>+</button>
-                <button data-tool="remove" aria-label="Remove cutout" disabled>✕</button>
-              </div>
-            </div>
-            <button class="link-btn" id="clear-stickers" hidden>Clear all cutouts</button>
-          </div>
-
-          <div class="result-actions">
-            <button id="download" class="btn btn-primary">Download strip <span aria-hidden="true">↓</span></button>
-            <button id="share" class="btn btn-ghost" hidden>Share</button>
-            <button id="retake" class="btn btn-ghost">Retake</button>
-            <button id="restart" class="btn btn-ghost">New strip</button>
-          </div>
-        </aside>
-      </div>
-
-      <footer class="page-footer">
-        <span>NO RULES. JUST MEMORIES.</span>
-        <span>04 — TAKE IT HOME</span>
-      </footer>
-
-    </section>
-
-    <!-- 05 · PROCESSING & PRINT -->
-    <section id="print-section" class="page print-page" hidden>
-
-      <!-- Step 1: darkroom processing -->
-      <div class="processing" id="processing" role="status" aria-live="polite">
-        <div class="safelight" aria-hidden="true"></div>
-        <div class="film" aria-hidden="true">
-          <div class="film-track" id="film-track"></div>
-        </div>
-        <p class="processing-text" id="processing-text">Developing your memories…</p>
-        <div class="processing-meter" aria-hidden="true"><span id="processing-meter"></span></div>
-        <p class="processing-sub">DARKROOM IN USE · PLEASE WAIT</p>
-      </div>
-
-      <!-- Steps 2 & 3: the printer and the reveal -->
-      <div class="print-stage theme-paper" id="print-stage" hidden>
-        <div class="collage" data-collage="print" aria-hidden="true"></div>
-        <nav class="topbar">
-          <span class="brand">MB.</span>
-          <span class="edition">MEMORY BOOTH / 05</span>
-        </nav>
-
-        <div class="print-layout">
-          <div class="printer-col">
-            <div class="printer" id="printer" aria-hidden="true">
-              <div class="printer-sign">
-                <span class="bulbs"></span>
-                <span class="sign-text">Photos</span>
-                <span class="bulbs"></span>
-              </div>
-              <div class="printer-body">
-                <div class="printer-panel">
-                  <span class="lamp" id="printer-lamp"></span>
-                  <span class="printer-display" id="printer-display">WARMING UP</span>
-                  <span class="coin-slot"><span>25¢</span></span>
-                </div>
-                <div class="printer-grille"></div>
-                <div class="printer-slot"></div>
-              </div>
-              <div class="printer-feet"></div>
-            </div>
-
-            <div class="strip-feed" id="strip-feed">
-              <div class="strip-paper" id="strip-paper">
-                <canvas id="instant-strip" aria-label="Your printed photo strip"></canvas>
-              </div>
-            </div>
-          </div>
-
-          <aside class="reveal" id="reveal" hidden>
-            <p class="eyebrow">FRESH FROM THE BOOTH</p>
-            <h2 data-ransom="em">A little piece of today, <em>saved forever.</em></h2>
-            <p class="description">Still warm from the printer. Keep it, share it, or pose for another round.</p>
-            <div class="reveal-actions">
-              <button id="download-instant" class="btn btn-primary btn-wide">Download photo strip <span aria-hidden="true">↓</span></button>
-              <button id="print-retake" class="btn btn-ghost">Retake</button>
-              <button id="print-new" class="btn btn-ghost">New session</button>
-              <button id="print-customise" class="btn btn-ghost reveal-wide">Customise &amp; scrapbook <span aria-hidden="true">↗</span></button>
-            </div>
-          </aside>
         </div>
       </div>
     </section>
 
+    <!-- ============ About / Privacy ============ -->
+    <section class="screen" id="screen-about" data-screen="about" aria-labelledby="aboutTitle" hidden>
+      <article class="paper-card">
+        <h2 class="screen-title" id="aboutTitle">About Snapsy</h2>
+        <p>Snapsy is a tiny photobooth that lives in your browser. Pick a frame, strike a few poses, sprinkle on some stickers and take home a strip.</p>
+        <p>Every doodle, frame and sticker was drawn just for Snapsy. New templates are plain data, so there's always room for one more.</p>
+        <a class="btn btn-pink" href="#/frame">Make a strip</a>
+      </article>
+    </section>
+
+    <section class="screen" id="screen-privacy" data-screen="privacy" aria-labelledby="privacyTitle" hidden>
+      <article class="paper-card">
+        <h2 class="screen-title" id="privacyTitle">Privacy</h2>
+        <p><strong>Your photos never leave your device.</strong> Everything (the camera, the filters, building the strip) happens right here in your browser.</p>
+        <ul>
+          <li>Nothing is uploaded to a server. There is no server to upload to.</li>
+          <li>The camera only turns on while you're on the capture screen, and switches off when you leave it.</li>
+          <li>Photos you upload are read by your browser only. They aren't sent anywhere.</li>
+          <li>Close or reload the tab and your photos are gone, unless you downloaded them.</li>
+          <li>No accounts, no tracking. The only things loaded from elsewhere are the fonts.</li>
+        </ul>
+        <a class="btn btn-pink" href="#/">Back home</a>
+      </article>
+    </section>
   </main>
 
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script src="script.js" defer></script>
+  <script src="templates.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

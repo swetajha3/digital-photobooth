@@ -1,28 +1,30 @@
-# digital-photobooth
+# Snapsy Photobooth
 
-To turn pictures into memories with frames and cute filters.
+Pose. Capture. Repeat. A cute, hand-drawn photobooth that runs in your browser.
 
 **▶ Try it live: [swetajha3.github.io/digital-photobooth](https://swetajha3.github.io/digital-photobooth/)**
 
-Works on desktop and mobile — just allow camera access when your browser asks.
+Works on desktop and mobile. Allow camera access when your browser asks, or upload photos instead.
 
 ## Features
 
-- Live camera preview (mirrored selfie view, can be toggled off)
-- Vintage instant-camera booth: ivory camera body, tactile shutter button, flash window, shutter click and print-eject whirr
-- Every shot ejects as an instant print that develops in front of you, from murky chemistry to full colour
-- "Finish & Print" sends you to a darkroom where your own frames develop from negatives, then a vintage booth printer feeds out your full-resolution instant-style photo strip, ready to download
-- Retro scrapbook look throughout: ransom-note headings made of cut-out letters and magazine-style clippings around the pages
-- Magazine cutout stickers: drop words, halftone stars, hearts and starbursts onto your strip, drag, rotate and resize them; they're glued into the download
-- Scrapbook of every print taken this session, taped onto a page, each downloadable as a framed instant print
-- Strip layouts: 2, 3 or 4 frames, or a 6-frame 2×3 grid
-- Countdown timer per shot: 3s, 5s or 10s, with on-screen flash and shutter sound
-- Booth specials with real print effects: Booth B&W (grain + vignette), Flash (on-camera flash hotspot), Vintage (faded chemicals, dust and scratches), Light Leak and Instant
-- Classic film stocks: Original, Noir, Warm Film, Faded, Sepia, Soft, Vivid
-- Change the filter after shooting, choose the strip colour, write your own caption and print the date
-- Download the photostrip as a PNG, or share it straight from your phone
-- Retake or start a new strip at any time
-- Keyboard: press <kbd>Space</kbd> in the booth to start shooting
+- **10 starter templates**: Christmas Tree, Wild Strip (leopard), Sunny Clothesline, Fridge Door, Wanted Poster, Lace & Ribbon, Star Camera, Chat Bubbles, Party Grid and Film Roll, in a swipeable 3-up carousel (arrow keys work too)
+- **Build your own** strip: Solo, Duo, Trio or Quad layout, 18 frame colours, plus HSL sliders for any colour
+- **Capture**: mirrored live camera, 3 / 5 / 10 second countdown, white flash and shutter sound, auto mode that takes every photo in a row
+- **Live filters**: Natural, B&W, Warm, Cool, Vintage, Soft glow (the saved photo matches the preview)
+- Tap any slot to retake just that photo, or upload photos from your device
+- **Decorate**: drag, resize and spin stickers (stars, hearts, bows, sparkles and more), edit the text stamp, add today's date
+- **Download** a high-resolution PNG (2× the template size), or **Share** it via the Web Share API on phones
+- Shareable template links, e.g. `?template=christmas-tree`
+- Keyboard friendly with pink focus rings, and respects reduced-motion settings
+- Private: everything happens on your device and photos are never uploaded
+
+## Adding a template
+
+Templates are plain data in [`templates.js`](templates.js). Push a new object onto `TEMPLATES` with an
+`id`, `name`, `width` / `height`, a background SVG (`bg`), an optional `overlay` SVG drawn above the
+photos, and a list of `slots` (`x`, `y`, `w`, `h`, `rotation`, plus optional `shape`, `radius`, `border`).
+A `stamp` says where the caption and date go. It shows up in the carousel automatically.
 
 ## Running it
 
